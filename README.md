@@ -1,0 +1,99 @@
+# Ostrom
+
+A first-person shooter that runs in the browser: **5v5 team deathmatch against AI bots** in a container port at dusk.
+Plain JavaScript and [Three.js](https://threejs.org), no build step, no game engine.
+
+**Play:** `https://<your-user>.github.io/ostrom/` (after enabling GitHub Pages, see below)
+
+## Features
+
+- **Team deathmatch:** you plus 4 bots (Blue) against 5 bots (Red). First to 30 kills or most kills after 6 minutes wins.
+- **Bot AI:**
+  - A* path finding on a navigation grid;
+  - sight checks (field of view plus line of sight), reaction time, burst fire and strafing;
+  - they turn towards attackers, share enemy sightings with their team and earn the UAV too;
+  - three difficulty levels.
+- **Weapons:**
+  - carbine, shotgun and pistol, each with its own spread, recoil and damage falloff;
+  - headshots, aim down sights;
+  - a grenade that bounces off walls and is blocked by cover.
+- **Movement:** walk, sprint, crouch, jump; crates let you climb onto containers.
+- **HUD:**
+  - minimap where enemies only show up when they fire;
+  - killfeed, hitmarkers and damage direction indicators;
+  - health that regenerates, scoreboard (Tab);
+  - a 3-kill streak gives a UAV.
+- **Audio:** synthesized with the Web Audio API, with stereo panning and distance falloff. No audio files.
+
+## Controls
+
+| Input | Action |
+|---|---|
+| WASD | move |
+| Shift | sprint |
+| Space | jump |
+| C | crouch |
+| Left mouse | fire |
+| Right mouse | aim down sights |
+| 1 / 2 / 3, mouse wheel | switch weapon |
+| R | reload |
+| G | grenade |
+| Tab | scoreboard |
+| Esc | pause |
+
+## Run locally
+
+ES modules do not load from `file://`, so serve the folder:
+
+```bash
+python3 -m http.server 8080   # or: npm start
+# open http://localhost:8080
+```
+
+## Tests
+
+The game logic in `src/world.js` has no rendering or DOM dependencies, so it runs under Node:
+
+```bash
+npm test
+```
+
+The tests check that:
+- every spawn is walkable;
+- the map is point-symmetric (fair for both teams);
+- A* connects every spawn pair and the whole open area;
+- a bot following a path with physics actually arrives;
+- line of sight is blocked by walls;
+- a player can climb crate → container.
+
+## Structure
+
+```
+index.html        HUD, menus, styles, import map for Three.js
+src/world.js      map layout, collision, ray casts, line of sight, A* navigation
+src/main.js       rendering, player controller, bot AI, weapons, effects, audio, HUD
+test/             node:test suite for world.js
+```
+
+### How it works
+
+- **Collision:** the world is a list of axis-aligned boxes. Characters are circles in the XZ plane that get pushed out of boxes taller than a step (0.45 m). The ground height is the highest box top under the feet.
+- **Hitscan:**
+  - shots are rays tested against the boxes with a slab test;
+  - character hitboxes are an AABB for the body and a sphere for the head;
+  - the nearest hit wins.
+- **Navigation:**
+  - a 1 m grid marks cells blocked by obstacles inflated by the character radius;
+  - A* uses 8 directions with no corner cutting;
+  - the path is then smoothed by skipping waypoints that are in a straight walkable line.
+- **Rendering:**
+  - one directional light with soft shadows, a shader gradient sky and fog;
+  - the weapon is drawn in a second scene after clearing the depth buffer, so it never clips into walls.
+
+## GitHub Pages
+
+Go to **Settings → Pages → Source: GitHub Actions**. The workflow runs the tests on every push and deploys `main`.
+
+## License
+
+MIT. Everything is original: the code, the map, and the models built from primitives.
