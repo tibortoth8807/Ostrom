@@ -3,7 +3,18 @@
 A first-person shooter that runs in the browser: **5v5 team deathmatch against AI bots** in a container port at dusk.
 Plain JavaScript and [Three.js](https://threejs.org), no build step, no game engine.
 
-**Play:** `https://<your-user>.github.io/ostrom/` (after enabling GitHub Pages, see below)
+### ▶ [Play it in your browser](https://tibortoth8807.github.io/ostrom/)
+
+Desktop with mouse and keyboard. Click the game once to capture the mouse.
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Firefight between the containers](docs/screenshots/gameplay.png) | ![Aiming down sights](docs/screenshots/aim.png) |
+| ![Main menu with the live bot match behind it](docs/screenshots/menu.png) | ![Scoreboard](docs/screenshots/scoreboard.png) |
+
+![Top view of the map with team spawns and a real A* path](docs/map.png)
 
 ## Features
 
@@ -93,6 +104,8 @@ test/             node:test suite for world.js
 ## GitHub Pages
 
 Go to **Settings → Pages → Source: GitHub Actions**. The workflow runs the tests on every push and deploys `main`.
+
+`docs/map.png` is generated from the map data in `src/world.js` by `python3 tools/render_map.py`, so it always matches the real layout.
 
 ## License
 
