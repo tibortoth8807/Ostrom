@@ -32,6 +32,11 @@ W(-14,-20,1.2,1.2,1.2,'crate');W(-14,-18.8,1.2,1.2,1.2,'crate');
 W(-3,-13,2.4,1.2,1,'crate');
 W(-5,-4,1.4,1.4,1.4,'crate');W(-6.4,-4,1.4,1.4,1.4,'crate');W(-6.4,-4,1.2,1.2,1.2,'crate','',1.4);
 W(-12,26,.6,5,1.1,'barrier');W(-38,-2,1.2,1.2,1.2,'crate');
+// oil drums and pallets
+const DRUM_R='#b03a26',DRUM_B='#2d5786',DRUM_Y='#c08a2a';
+W(-36.5,-30.5,.7,.7,.95,'barrel',DRUM_R);W(-35.6,-30.9,.7,.7,.95,'barrel',DRUM_B);W(-36.1,-29.7,.7,.7,.95,'barrel',DRUM_Y);
+W(-15,9,.7,.7,.95,'barrel',DRUM_R);W(-14.2,9.6,.7,.7,.95,'barrel',DRUM_Y);
+W(-10,-31,1.2,1,.14,'pallet');W(-22,23,1.2,1,.14,'pallet');W(-16,-6,1.2,1,.14,'pallet');
 const MIRCOL={[RUST]:TEAL,[TEAL]:RUST,[OCH]:BLU,[BLU]:OCH};
 for(const[cx,cz,w,d,h,k,c,y0]of west){B(cx,cz,w,d,h,k,c,y0);B(-cx,-cz,w,d,h,k,MIRCOL[c]||c,y0);}
 const SPAWNS=[[[-41,-30],[-41,-20],[-41,-8],[-41,5],[-41,16],[-41,29],[-38,10],[-37,-17]],[]];

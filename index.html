@@ -102,6 +102,8 @@ input[type=range]{width:100%;height:44px;accent-color:#fff}
     <p class="sub">Csapat-halálmeccs a kikötő konténerei között. Te és négy társad az öt vörös ellen, 30 ölésig vagy hat percig.</p>
     <h2>Nehézség</h2>
     <div class="seg" id="diff"><button data-d="0">Újonc</button><button data-d="1" aria-pressed="true">Veterán</button><button data-d="2">Elit</button></div>
+    <h2>Grafika</h2>
+    <div class="seg" id="qual"><button data-q="0">Alacsony</button><button data-q="1">Közepes</button><button data-q="2">Magas</button></div>
     <h2>Egér érzékenysége</h2>
     <input type="range" id="sens" min="0.3" max="2.2" step="0.05" value="1" aria-label="Egér érzékenysége">
     <h2>Irányítás</h2>
@@ -112,7 +114,7 @@ input[type=range]{width:100%;height:44px;accent-color:#fff}
       <dt>R / G</dt><dd>újratöltés / gránát</dd>
     </dl>
     <button class="go" id="start">Bevetés</button>
-    <p class="note" id="mobile">Egérrel és billentyűzettel játszható, asztali böngészőben.</p>
+    <p class="note" id="mobile">Egérrel és billentyűzettel játszható, asztali böngészőben. Ha akad, a grafika magától visszavált egy könnyebb szintre.</p>
   </div>
 </div>
 
@@ -120,7 +122,7 @@ input[type=range]{width:100%;height:44px;accent-color:#fff}
 <div id="end" class="ov hide"><div class="card"><h1 id="etitle" style="font-size:80px">Győzelem</h1><p class="sub" id="esub"></p><button class="go" id="again">Új meccs</button><button class="go" id="tomenu" style="background:rgba(255,255,255,.12)">Menü</button></div></div>
 <div id="board" class="hide"></div>
 
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

@@ -34,6 +34,13 @@ Desktop with mouse and keyboard. Click the game once to capture the mouse.
   - killfeed, hitmarkers and damage direction indicators;
   - health that regenerates, scoreboard (Tab);
   - a 3-kill streak gives a UAV.
+- **Graphics:**
+  - image-based lighting from a procedural sky with clouds, soft shadows from a low evening sun;
+  - procedural colour and normal maps (concrete slabs, corrugated containers, blocks, planks, water ripples);
+  - post-processing: ambient occlusion (GTAO), bloom, colour grade and vignette;
+  - soldiers with knees, helmets, vests and walk cycles; first-person carbine with a working red dot;
+  - bullet holes, dust and smoke, scorch marks, a container ship and gantry cranes in the background;
+  - three quality levels with an automatic fallback when the frame rate drops.
 - **Audio:** synthesized with the Web Audio API, with stereo panning and distance falloff. No audio files.
 
 ## Controls
@@ -84,6 +91,7 @@ index.html        HUD, menus, styles, import map for Three.js
 src/world.js      map layout, collision, ray casts, line of sight, A* navigation
 src/main.js       rendering, player controller, bot AI, weapons, effects, audio, HUD
 test/             node:test suite for world.js
+tools/            map image renderer, single-file bundler (dist/ostrom.html)
 ```
 
 ### How it works
