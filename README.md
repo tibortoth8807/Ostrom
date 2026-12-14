@@ -38,8 +38,9 @@ Desktop with mouse and keyboard. Click the game once to capture the mouse.
   - image-based lighting from a procedural sky with clouds, soft shadows from a low evening sun;
   - procedural colour and normal maps (concrete slabs, corrugated containers, blocks, planks, water ripples);
   - post-processing: ambient occlusion (GTAO), bloom, colour grade and vignette;
-  - soldiers with knees, helmets, vests and walk cycles;
-  - low-poly weapon models (glTF) in first person and in the soldiers' hands, with a red dot on the carbine;
+  - animated soldiers (glTF, skeletal animation): idle, walk, run, shooting while moving and death, blended by speed and combat state, team-coloured;
+  - low-poly weapon models in first person and in the soldiers' hands, with a red dot on the carbine;
+  - container, crate, barrel and street light models fitted onto the collision boxes of the map;
   - bullet holes, dust and smoke, scorch marks, a container ship and gantry cranes in the background;
   - three quality levels with an automatic fallback when the frame rate drops.
 - **Audio:** synthesized with the Web Audio API, with stereo panning and distance falloff. No audio files.
@@ -92,7 +93,7 @@ index.html        HUD, menus, styles, import map for Three.js
 src/world.js      map layout, collision, ray casts, line of sight, A* navigation
 src/main.js       rendering, player controller, bot AI, weapons, effects, audio, HUD
 test/             node:test suite for world.js
-assets/weapons/   weapon models (.glb, CC0, see CREDITS.md)
+assets/           soldier, weapon and prop models (.glb, CC0, see CREDITS.md)
 tools/            map image renderer, glTF → GLB converter, single-file bundler (dist/ostrom.html)
 ```
 
@@ -107,6 +108,7 @@ tools/            map image renderer, glTF → GLB converter, single-file bundle
   - a 1 m grid marks cells blocked by obstacles inflated by the character radius;
   - A* uses 8 directions with no corner cutting;
   - the path is then smoothed by skipping waypoints that are in a straight walkable line.
+- **Models:** soldiers are cloned with `SkeletonUtils`, each with its own `AnimationMixer`; the animation is picked from speed and whether the bot has a target, with cross-fades. Hitboxes stay simple (box + head sphere) and do not depend on the animation. If a model fails to load, the game keeps the procedural version.
 - **Rendering:**
   - one directional light with soft shadows, a shader gradient sky and fog;
   - the weapon is drawn in a second scene after clearing the depth buffer, so it never clips into walls.
@@ -119,4 +121,4 @@ Go to **Settings → Pages → Source: GitHub Actions**. The workflow runs the t
 
 ## License
 
-Code: MIT. Weapon models: CC0 by Quaternius, see [CREDITS.md](CREDITS.md). Everything else is original.
+Code: MIT. 3D models: CC0 by Quaternius, see [CREDITS.md](CREDITS.md). Everything else is original.

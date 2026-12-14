@@ -14,7 +14,7 @@ body = '\n'.join(l for l in main.splitlines() if not l.startswith('import '))
 bundle = '\n'.join(imports) + '\n' + world + '\n' + body
 tag = '<script type="module" src="src/main.js"></script>'
 assert tag in html
-models = {p.stem: base64.b64encode(p.read_bytes()).decode() for p in sorted((root / 'assets/weapons').glob('*.glb'))}
+models = {p.relative_to(root / 'assets').with_suffix('').as_posix(): base64.b64encode(p.read_bytes()).decode() for p in sorted((root / 'assets').rglob('*.glb'))}
 inline = '<script>globalThis.OSTROM_INLINE_ASSETS=' + json.dumps(models) + ';</script>\n'
 out = html.replace(tag, inline + '<script type="module">\n' + bundle + '\n</script>')
 (root / 'dist').mkdir(exist_ok=True)
