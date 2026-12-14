@@ -5,6 +5,7 @@ import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {GRAV,boxes,SPAWNS,pushOut,groundAt,stepPhysics,rayBox,rayWorld,los,GX,GZ,blocked,cellOf,findPath,OPEN,GRY} from './world.js';
 {
 
@@ -282,12 +283,13 @@ function makeBody(team){
   const arm=(side,sx,sz,ex)=>{const sh=grp(.28*side,.48,0,spine),el=grp(0,-.3,0,sh);add(geo.upper,mats.shirt[team],0,-.15,0,sh);add(geo.fore,mats.shirt[team],0,-.13,0,el);add(geo.hand,mats.glove,0,-.27,0,el);
     sh.rotation.set(sx,0,sz);el.rotation.x=ex;return sh;};
   arm(1,.55,-.15,1.2);arm(-1,1.35,.5,.3);
-  const gun=grp(.1,.3,-.55,spine);
-  add(geo.gBody,mats.gun,0,0,0,gun);add(geo.gBarrel,mats.gun,0,.015,-.36,gun);add(geo.gMag,mats.gun,0,-.11,-.06,gun).rotation.x=.25;
-  add(geo.gStock,mats.gun,0,-.01,.3,gun);add(geo.gSight,mats.gun,0,.075,-.02,gun);
+  const gun=grp(.1,.3,-.55,spine),gm=grp(0,0,0,gun);
+  add(geo.gBody,mats.gun,0,0,0,gm);add(geo.gBarrel,mats.gun,0,.015,-.36,gm);add(geo.gMag,mats.gun,0,-.11,-.06,gm).rotation.x=.25;
+  add(geo.gStock,mats.gun,0,-.01,.3,gm);add(geo.gSight,mats.gun,0,.075,-.02,gm);
   const muzzle=grp(0,.015,-.55,gun);
   const fl=new THREE.Mesh(new THREE.OctahedronGeometry(.1),mats.flash);fl.scale.set(1,1,2);fl.visible=false;muzzle.add(fl);
-  g.userData={L,R,spine,gun,muzzle,fl};
+  g.userData={L,R,spine,gun,gm,muzzle,fl};
+  if(ASSETS.ak)fitBotGun(g);
   scene.add(g);return g;
 }
 function newFighter(name,team,isPlayer){
@@ -441,7 +443,7 @@ function throwNade(){
 
 /* ---------- grenades ---------- */
 const nadeGeo=new THREE.SphereGeometry(.09,10,8),nadeMat=new THREE.MeshStandardMaterial({color:'#3b4630',roughness:.6});
-function addGrenade(owner,x,y,z,vx,vy,vz){const m=new THREE.Mesh(nadeGeo,nadeMat);m.castShadow=true;scene.add(m);G.grenades.push({owner,x,y,z,vx,vy,vz,fuse:2.3,mesh:m});}
+function addGrenade(owner,x,y,z,vx,vy,vz){let m;if(ASSETS.gr){m=ASSETS.gr.clone();m.scale.setScalar(.075);}else{m=new THREE.Mesh(nadeGeo,nadeMat);m.castShadow=true;}scene.add(m);G.grenades.push({owner,x,y,z,vx,vy,vz,fuse:2.3,mesh:m});}
 function updateGrenades(dt){
   for(let i=G.grenades.length-1;i>=0;i--){
     const g=G.grenades[i];g.fuse-=dt;g.vy-=GRAV*dt;
@@ -454,7 +456,7 @@ function updateGrenades(dt){
       }
     }
     if(g.y<.09){g.y=.09;g.vy*=-.35;g.vx*=.7;g.vz*=.7;if(Math.abs(g.vy)<1)g.vy=0;}
-    g.mesh.position.set(g.x,g.y,g.z);
+    g.mesh.position.set(g.x,g.y,g.z);const sp=Math.hypot(g.vx,g.vz);g.mesh.rotation.x-=sp*dt*1.5;g.mesh.rotation.y+=sp*dt*.7;
     if(g.fuse<=0){explode(g);scene.remove(g.mesh);G.grenades.splice(i,1);}
   }
 }
@@ -616,6 +618,13 @@ const boomLight=new THREE.PointLight('#ff9a4a',0,26,2);scene.add(boomLight);
 let flashT=0;
 
 /* ---------- view model ---------- */
+// Points are read from the model's side view (x = along the barrel, muzzle towards -x; y = up), in model units.
+const GUNS=[
+  {key:'ak',file:'AK',s:.62,grip:[-.03,.05],front:[-.62,.17],muzzle:[-1.03,.25],sight:[-.25,.33],redDot:true},
+  {key:'sg',file:'Shotgun',s:.6,grip:[-.2,-.02],front:[-1.05,-.05],muzzle:[-1.25,.03],sight:[-1.23,.16]},
+  {key:'pi',file:'Pistol',s:.3,grip:[0,.08],front:[-.02,.02],muzzle:[-.68,.27],sight:[-.62,.345]},
+];
+const ASSETS={};
 const vm=new THREE.Group();vmScene.add(vm);
 const vmMat={metal:new THREE.MeshStandardMaterial({color:'#2a2c2e',roughness:.32,metalness:.85}),dark:new THREE.MeshStandardMaterial({color:'#18191a',roughness:.5,metalness:.7}),
   poly:new THREE.MeshStandardMaterial({color:'#5a5240',roughness:.75}),wood:new THREE.MeshStandardMaterial({color:'#7a4f2c',roughness:.5}),
@@ -630,7 +639,9 @@ function hand(g,p){const m=new THREE.Mesh(new THREE.SphereGeometry(.042,10,8),vm
 function buildViewModel(){
   while(vm.children.length)vm.remove(vm.children[0]);
   const g=new THREE.Group();vm.add(g);let grip,front,sightY;
-  if(P.w===0){ // K-17 carbine with red dot
+  const spec=GUNS[P.w],model=ASSETS[spec.key];
+  if(model){({grip,front,sightY}=placeGun(g,model,spec));}
+  else if(P.w===0){ // K-17 carbine with red dot
     part(g,[.06,.065,.34],vmMat.metal,0,0,-.02);part(g,[.055,.06,.2],vmMat.metal,0,-.055,.02);
     part(g,[.072,.072,.28],vmMat.poly,0,0,-.33);for(const z of[-.25,-.32,-.39])part(g,[.074,.012,.04],vmMat.dark,0,-.012,z);
     part(g,[.034,.012,.62],vmMat.dark,0,.04,-.16);tube(g,.012,.14,vmMat.metal,0,.005,-.54);tube(g,.019,.07,vmMat.dark,0,.005,-.63);
@@ -669,6 +680,55 @@ function updateViewModel(dt){
   vm.position.set(x,y,z);
   vm.rotation.set(P.kick*.12+(P.reloadT>0?Math.sin(P.reloadT/WEAPONS[P.w].reload*Math.PI)*.5:0),P.sprint?.5:0,P.sprint?.25:0);
   vm.visible=!!(p&&p.alive);
+}
+
+/* ---------- weapon models (glTF) ---------- */
+// model point -> local point of a gun group after the -90° turn (barrel along -z)
+const mp=(spec,[mx,my],off)=>[off[0],my*spec.s+off[1],mx*spec.s+off[2]];
+function gunClone(spec){const m=ASSETS[spec.key].clone();m.rotation.y=-Math.PI/2;m.scale.setScalar(spec.s);return m;}
+function placeGun(g,_model,spec){
+  // put the grip where the right hand sits in the view model, everything else follows from the model
+  const target=[0,-.13,.1],gp=mp(spec,spec.grip,[0,0,0]),off=[target[0]-gp[0],target[1]-gp[1],target[2]-gp[2]];
+  const m=gunClone(spec);m.position.set(...off);g.add(m);
+  const sp=mp(spec,spec.sight,off);let sightY=sp[1];
+  if(spec.redDot){
+    const y=sp[1]+.062;part(g,[.035,.05,.06],vmMat.dark,0,sp[1]+.028,sp[2]); // riser keeps the dot above the front sight posttube(g,.028,.06,vmMat.dark,0,y,sp[2],true);tube(g,.026,.004,vmMat.lens,0,y,sp[2]);
+    const dot=new THREE.Mesh(new THREE.SphereGeometry(.0024,8,6),vmMat.dot);dot.position.set(0,y,sp[2]-.02);g.add(dot);sightY=y;
+  }
+  vmFlash.position.set(...mp(spec,spec.muzzle,off));vmFlash.position.z-=.03;
+  return{grip:target,front:mp(spec,spec.front,off),sightY};
+}
+function fitBotGun(body){
+  const u=body.userData,spec={...GUNS[0],s:.55};
+  u.gun.remove(u.gm);
+  const target=[0,-.05,.13],gp=mp(spec,spec.grip,[0,0,0]),off=[target[0]-gp[0],target[1]-gp[1],target[2]-gp[2]];
+  const m=gunClone(spec);m.position.set(...off);m.traverse(o=>{if(o.isMesh)o.castShadow=true;});u.gun.add(m);u.gm=m;
+  u.muzzle.position.set(...mp(spec,spec.muzzle,off));
+}
+function tuneMaterials(root){
+  root.traverse(o=>{
+    if(!o.isMesh)return;o.castShadow=true;
+    const ms=Array.isArray(o.material)?o.material:[o.material];
+    for(const m of ms){const n=(m.name||'').toLowerCase();
+      if(n.includes('wood')){m.roughness=.55;m.metalness=0;}
+      else if(n.includes('grey')||n.includes('black')){m.metalness=.75;m.roughness=n.includes('dark')||n.includes('black')?.45:.32;}
+      else{m.roughness=.6;m.metalness=.1;}}
+  });
+}
+function onAssets(models){
+  Object.assign(ASSETS,models);
+  for(const k in models)if(models[k])tuneMaterials(models[k]);
+  if(ASSETS.ak)for(const f of G.fighters)if(f.mesh)fitBotGun(f.mesh);
+  buildViewModel();
+}
+{
+  // the single-file build carries the models inline (base64); the repo version loads assets/weapons/*.glb
+  const loader=new GLTFLoader(),load=f=>new Promise(res=>{
+    const done=gl=>res(gl.scene),fail=e=>{console.warn('Model not loaded: '+f,e);res(null);},inline=globalThis.OSTROM_INLINE_ASSETS?.[f];
+    if(inline){const bin=Uint8Array.from(atob(inline),c=>c.charCodeAt(0));loader.parse(bin.buffer,'',done,fail);}
+    else loader.load('assets/weapons/'+f+'.glb',done,undefined,fail);
+  });
+  Promise.all([...GUNS.map(g=>load(g.file)),load('Grenade')]).then(([ak,sg,pi,gr])=>onAssets({ak,sg,pi,gr}));
 }
 
 /* ---------- HUD ---------- */
