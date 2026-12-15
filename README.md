@@ -3,7 +3,7 @@
 A first-person shooter that runs in the browser: **5v5 team deathmatch against AI bots** in a container port at dusk.
 Plain JavaScript and [Three.js](https://threejs.org), no build step, no game engine.
 
-### ▶ [Play it in your browser](https://tibortoth8807.github.io/ostrom/)
+### ▶ [Play it in your browser](https://tibortoth8807.github.io/Ostrom/)
 
 Desktop with mouse and keyboard. Click the game once to capture the mouse.
 
